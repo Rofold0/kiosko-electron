@@ -13,6 +13,8 @@ import PageHeader
     from "../components/pageHeader.jsx";
 import ReporteUsuario
     from "../components/reporteUsuario.jsx";
+    import LiquidacionSueldos
+    from "../components/liquidacionSueldos.jsx";
 
 const moneda =
     new Intl.NumberFormat(
@@ -531,40 +533,26 @@ function Reportes() {
 
             </form>
             {puedeExportar && (
-                <div className="reports-export-row">
+    <div className="reports-export-row">
+        <ReportExportDropdown
+            disabled={!datos || cargando}
+            onPdf={exportarPdf}
+            onCsv={exportarCsv}
+            onExcel={exportarExcel}
+            onPrint={imprimir}
+        />
+    </div>
+)}
 
-                    <ReportExportDropdown
+<ReporteUsuario
+    desde={desde}
+    hasta={hasta}
+/>
 
-                        disabled={
-                            !datos ||
-                            cargando
-                        }
-
-                        onPdf={
-                            exportarPdf
-                        }
-
-                        onCsv={
-                            exportarCsv
-                        }
-
-                        onExcel={
-                            exportarExcel
-                        }
-
-                        onPrint={
-                            imprimir
-                        }
-                    />
-                    
-                    <ReporteUsuario
-                        desde={desde}
-                        hasta={hasta}
-                    />
-                </div>
-                
-
-            )}
+<LiquidacionSueldos
+    desde={desde}
+    hasta={hasta}
+/>
 
 
             <div className="report-print-meta">

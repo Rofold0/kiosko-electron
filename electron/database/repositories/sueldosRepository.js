@@ -483,7 +483,8 @@ const guardarLiquidacionTransaction = db.transaction(
             diasActividad: datos.diasActividad,
             facturacionTotal: datos.facturacionTotal,
             conceptos: conceptosCalculados,
-            totalLiquidacion
+            totalLiquidacion:
+                Math.round(totalLiquidacion * 100) / 100
         };
 
     }

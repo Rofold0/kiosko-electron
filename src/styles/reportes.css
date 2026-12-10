@@ -642,3 +642,129 @@
         min-height: 40px;
     }
 }
+
+.salary-panel {
+    margin-bottom: 24px;
+}
+
+.salary-concept {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.salary-concept-header,
+.salary-calculation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.salary-concept-header h4 {
+    margin: 0;
+}
+
+.salary-remove {
+    color: #a33;
+}
+
+.salary-fields {
+    display: grid;
+    grid-template-columns: minmax(200px, 2fr) minmax(120px, 1fr);
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.salary-categories {
+    margin-top: 18px;
+}
+
+.salary-category-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.salary-category {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    padding: 9px;
+}
+
+.salary-category span {
+    flex: 1;
+}
+
+.salary-category small {
+    opacity: 0.7;
+}
+
+.salary-calculation {
+    border-top: 1px solid #ddd;
+    margin-top: 16px;
+    padding-top: 14px;
+}
+
+.salary-calculation strong {
+    font-size: 1.2rem;
+}
+
+.salary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    margin-top: 20px;
+    border: 1px solid #aaa;
+    border-radius: 10px;
+}
+
+.salary-total strong {
+    font-size: 1.5rem;
+}
+
+.salary-observations {
+    margin: 20px 0;
+    max-width: 600px;
+}
+
+.salary-observations textarea {
+    width: 100%;
+    resize: vertical;
+}
+
+.salary-history-detail {
+    display: grid;
+    gap: 4px;
+    padding: 10px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.salary-error {
+    color: #b42318;
+    font-weight: 600;
+}
+
+.salary-success {
+    color: #247a45;
+    font-weight: 600;
+}
+
+@media (max-width: 650px) {
+    .salary-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .salary-total {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

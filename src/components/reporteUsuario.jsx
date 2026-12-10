@@ -53,7 +53,7 @@ function ReporteUsuario({
     const [mesCalendario, setMesCalendario] =
         useState(hasta.slice(0, 7));
     
-    const [sueldo, setSueldo] = useState("");
+    
 
 
     // Cargar usuarios
@@ -403,20 +403,7 @@ function ReporteUsuario({
 
                             </article>
 
-                            <article className="report-stat">
-
-                                <span>Sueldo correspondido</span>
-                                <input
-                                type="number"
-                                placeholder="Division de ganancias"
-                                value={sueldo}
-                                onChange={(e) => setSueldo(e.target.value)}
-                                />
-                                <strong>
-                                    {moneda.format(resumen.margen_bruto / (sueldo)) || 0}
-                                </strong>
-
-                            </article>
+                            
 
 
                             <article className="report-stat">
