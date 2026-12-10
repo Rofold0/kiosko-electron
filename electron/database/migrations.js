@@ -3171,6 +3171,134 @@ categoria_id       INTEGER,
 
     }
 },
+
+{
+    version: 26,
+
+    name: "liquidaciones-sueldos-multiples-empleados-margen",
+
+    up(db) {
+
+        db.exec(`
+            CREATE TABLE IF NOT EXISTS liquidaciones_sueldo_periodos (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                desde TEXT NOT NULL,
+                hasta TEXT NOT NULL,
+
+                facturacion_total REAL NOT NULL DEFAULT 0,
+                costo_total REAL NOT NULL DEFAULT 0,
+                margen_bruto_total REAL NOT NULL DEFAULT 0,
+
+                fecha_registro TEXT NOT NULL DEFAULT (
+                    strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                ),
+
+                observaciones TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS liquidaciones_sueldo_periodo_categorias (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                periodo_id INTEGER NOT NULL
+                    REFERENCES liquidaciones_sueldo_periodos(id)
+                    ON DELETE CASCADE,
+
+                categoria_id INTEGER,
+
+                categoria_nombre TEXT NOT NULL,
+
+                facturacion REAL NOT NULL DEFAULT 0,
+                costo_total REAL NOT NULL DEFAULT 0,
+                margen_bruto REAL NOT NULL DEFAULT 0
+            );
+
+            CREATE INDEX IF NOT EXISTS
+                idx_liquidaciones_periodo_categorias_periodo
+
+            ON liquidaciones_sueldo_periodo_categorias (
+                periodo_id
+            );
+        `);
+
+
+        const agregarColumna = (tabla, nombre, definicion) => {
+
+            const columnas = db.pragma(
+                `table_info(${tabla})`
+            );
+
+            const existe = columnas.some(
+                columna => columna.name === nombre
+            );
+
+            if (!existe) {
+                db.exec(`
+                    ALTER TABLE ${tabla}
+                    ADD COLUMN ${definicion};
+                `);
+            }
+
+        };
+
+
+        agregarColumna(
+            "liquidaciones_sueldo",
+            "periodo_id",
+            "periodo_id INTEGER REFERENCES liquidaciones_sueldo_periodos(id) ON DELETE SET NULL"
+        );
+
+        agregarColumna(
+            "liquidaciones_sueldo",
+            "costo_total",
+            "costo_total REAL NOT NULL DEFAULT 0"
+        );
+
+        agregarColumna(
+            "liquidaciones_sueldo",
+            "margen_bruto_total",
+            "margen_bruto_total REAL NOT NULL DEFAULT 0"
+        );
+
+
+        agregarColumna(
+            "liquidaciones_sueldo_detalles",
+            "categoria_id",
+            "categoria_id INTEGER"
+        );
+
+        agregarColumna(
+            "liquidaciones_sueldo_detalles",
+            "categoria_nombre",
+            "categoria_nombre TEXT"
+        );
+
+        agregarColumna(
+            "liquidaciones_sueldo_detalles",
+            "margen_bruto_base",
+            "margen_bruto_base REAL NOT NULL DEFAULT 0"
+        );
+
+
+        db.exec(`
+            CREATE INDEX IF NOT EXISTS
+                idx_liquidaciones_sueldo_periodo_id
+
+            ON liquidaciones_sueldo (
+                periodo_id
+            );
+
+            CREATE INDEX IF NOT EXISTS
+                idx_liquidaciones_sueldo_detalles_categoria
+
+            ON liquidaciones_sueldo_detalles (
+                categoria_id
+            );
+        `);
+
+    }
+},
+
 ];
 export const LATEST_SCHEMA_VERSION =
     migrations.reduce(
