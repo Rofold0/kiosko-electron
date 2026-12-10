@@ -19,7 +19,6 @@ import {
     listarUsuarios
 } from "../database/repositories/usuariosRepository.js";
 import {
-    listarCategoriasSueldos,
     obtenerDatosLiquidacion,
     registrarLiquidacion,
     listarLiquidaciones
@@ -876,24 +875,31 @@ export function registerReportesHandlers() {
      * LIQUIDACIÓN DE SUELDOS
      */
 
-    handleProtegido(
-        "reportes:sueldos-categorias",
-        () => {
-            return listarCategoriasSueldos();
-        }
-    );
+  
 
 
-    handleProtegido(
+        handleProtegido(
         "reportes:sueldos-previsualizar",
         (_event, filtros = {}) => {
-            const usuarioId = Number(filtros.usuario_id);
+
+            const usuariosIds = [
+                ...new Set(
+                    (Array.isArray(filtros.usuarios_ids)
+                        ? filtros.usuarios_ids
+                        : []
+                    ).map(Number)
+                )
+            ];
 
             if (
-                !Number.isInteger(usuarioId) ||
-                usuarioId <= 0
+                usuariosIds.length === 0 ||
+                usuariosIds.some(id =>
+                    !Number.isInteger(id) || id <= 0
+                )
             ) {
-                throw new Error("Usuario inválido.");
+                throw new Error(
+                    "Seleccioná al menos un empleado válido."
+                );
             }
 
             const rango = prepararRango({
@@ -902,10 +908,11 @@ export function registerReportesHandlers() {
             });
 
             return obtenerDatosLiquidacion({
-                usuarioId,
+                usuariosIds,
                 desde: rango.desde,
                 hasta: rango.hasta
             });
+
         }
     );
 
@@ -913,17 +920,29 @@ export function registerReportesHandlers() {
     handleProtegido(
         "reportes:sueldos-registrar",
         (event, datos = {}) => {
-            const usuarioId = Number(datos.usuario_id);
 
             if (
-                !Number.isInteger(usuarioId) ||
-                usuarioId <= 0
+                !Array.isArray(datos.empleados) ||
+                datos.empleados.length === 0
             ) {
-                throw new Error("Usuario inválido.");
+                throw new Error(
+                    "La liquidación debe incluir al menos un empleado."
+                );
             }
 
-            if (!Array.isArray(datos.conceptos)) {
-                throw new Error("Los conceptos de la liquidación son inválidos.");
+            const usuariosIds = datos.empleados.map(
+                empleado => Number(empleado.usuario_id)
+            );
+
+            if (
+                usuariosIds.some(id =>
+                    !Number.isInteger(id) || id <= 0
+                ) ||
+                new Set(usuariosIds).size !== usuariosIds.length
+            ) {
+                throw new Error(
+                    "La lista de empleados contiene datos inválidos o repetidos."
+                );
             }
 
             const rango = prepararRango({
@@ -931,23 +950,27 @@ export function registerReportesHandlers() {
                 hasta: datos.hasta
             });
 
-            // El repositorio vuelve a consultar ventas y categorías.
-            // No utiliza importes calculados por React.
+            // El repositorio recalcula ventas, costos, márgenes
+            // y porcentajes dentro de una transacción.
             const resultado = registrarLiquidacion({
-                usuarioId,
                 desde: rango.desde,
                 hasta: rango.hasta,
-                conceptos: datos.conceptos,
+                empleados: datos.empleados,
                 observaciones: datos.observaciones || ""
             });
 
             auditar(event, {
                 modulo: "REPORTES",
                 accion: "REGISTRAR_LIQUIDACION_SUELDO",
-                descripcion: "Se registró una liquidación de sueldo.",
+                descripcion:
+                    "Se registró una liquidación de sueldo para varios empleados.",
                 detalles: {
-                    liquidacionId: resultado.id,
-                    usuarioId,
+                    periodoId: resultado.periodoId,
+                    empleados: resultado.empleados.map(empleado => ({
+                        usuarioId: empleado.usuarioId,
+                        usuarioNombre: empleado.usuarioNombre,
+                        total: empleado.totalLiquidacion
+                    })),
                     desde: datos.desde,
                     hasta: datos.hasta,
                     total: resultado.totalLiquidacion
@@ -955,6 +978,7 @@ export function registerReportesHandlers() {
             });
 
             return resultado;
+
         }
     );
 
@@ -962,6 +986,7 @@ export function registerReportesHandlers() {
     handleProtegido(
         "reportes:sueldos-historial",
         (_event, filtros = {}) => {
+
             let usuarioId = null;
 
             if (
@@ -979,7 +1004,10 @@ export function registerReportesHandlers() {
                 }
             }
 
-            return listarLiquidaciones({ usuarioId });
+            return listarLiquidaciones({
+                usuarioId
+            });
+
         }
     );
     handleProtegido(
