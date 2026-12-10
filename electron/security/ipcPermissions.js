@@ -325,6 +325,18 @@ export const IPC_PERMISSIONS =
         "reportes:por-usuario":
             "reportes.ver",
 
+        "reportes:sueldos-categorias":
+            "reportes.ver",
+
+        "reportes:sueldos-previsualizar":
+            "reportes.ver",
+
+        "reportes:sueldos-registrar":
+            "reportes.ver",
+
+        "reportes:sueldos-historial":
+            "reportes.ver",
+
         /*
          * AUDITORÍA
          */

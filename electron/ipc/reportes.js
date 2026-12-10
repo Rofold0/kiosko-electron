@@ -18,6 +18,12 @@ import {
 import {
     listarUsuarios
 } from "../database/repositories/usuariosRepository.js";
+import {
+    listarCategoriasSueldos,
+    obtenerDatosLiquidacion,
+    registrarLiquidacion,
+    listarLiquidaciones
+} from "../database/repositories/sueldosRepository.js";
 
 
 
@@ -866,7 +872,116 @@ export function registerReportesHandlers() {
 
         }
     );
+        /*
+     * LIQUIDACIÓN DE SUELDOS
+     */
 
+    handleProtegido(
+        "reportes:sueldos-categorias",
+        () => {
+            return listarCategoriasSueldos();
+        }
+    );
+
+
+    handleProtegido(
+        "reportes:sueldos-previsualizar",
+        (_event, filtros = {}) => {
+            const usuarioId = Number(filtros.usuario_id);
+
+            if (
+                !Number.isInteger(usuarioId) ||
+                usuarioId <= 0
+            ) {
+                throw new Error("Usuario inválido.");
+            }
+
+            const rango = prepararRango({
+                desde: filtros.desde,
+                hasta: filtros.hasta
+            });
+
+            return obtenerDatosLiquidacion({
+                usuarioId,
+                desde: rango.desde,
+                hasta: rango.hasta
+            });
+        }
+    );
+
+
+    handleProtegido(
+        "reportes:sueldos-registrar",
+        (event, datos = {}) => {
+            const usuarioId = Number(datos.usuario_id);
+
+            if (
+                !Number.isInteger(usuarioId) ||
+                usuarioId <= 0
+            ) {
+                throw new Error("Usuario inválido.");
+            }
+
+            if (!Array.isArray(datos.conceptos)) {
+                throw new Error("Los conceptos de la liquidación son inválidos.");
+            }
+
+            const rango = prepararRango({
+                desde: datos.desde,
+                hasta: datos.hasta
+            });
+
+            // El repositorio vuelve a consultar ventas y categorías.
+            // No utiliza importes calculados por React.
+            const resultado = registrarLiquidacion({
+                usuarioId,
+                desde: rango.desde,
+                hasta: rango.hasta,
+                conceptos: datos.conceptos,
+                observaciones: datos.observaciones || ""
+            });
+
+            auditar(event, {
+                modulo: "REPORTES",
+                accion: "REGISTRAR_LIQUIDACION_SUELDO",
+                descripcion: "Se registró una liquidación de sueldo.",
+                detalles: {
+                    liquidacionId: resultado.id,
+                    usuarioId,
+                    desde: datos.desde,
+                    hasta: datos.hasta,
+                    total: resultado.totalLiquidacion
+                }
+            });
+
+            return resultado;
+        }
+    );
+
+
+    handleProtegido(
+        "reportes:sueldos-historial",
+        (_event, filtros = {}) => {
+            let usuarioId = null;
+
+            if (
+                filtros.usuario_id !== null &&
+                filtros.usuario_id !== undefined &&
+                filtros.usuario_id !== ""
+            ) {
+                usuarioId = Number(filtros.usuario_id);
+
+                if (
+                    !Number.isInteger(usuarioId) ||
+                    usuarioId <= 0
+                ) {
+                    throw new Error("Usuario inválido.");
+                }
+            }
+
+            return listarLiquidaciones({ usuarioId });
+        }
+    );
     handleProtegido(
         "reportes:dashboard",
         (

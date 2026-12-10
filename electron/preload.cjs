@@ -631,6 +631,28 @@ auditoria: {
         "reportes:exportar-excel",
         datos
     ),
+        sueldosCategorias: () =>
+      ipcRenderer.invoke(
+        "reportes:sueldos-categorias"
+      ),
+
+    sueldosPrevisualizar: (filtros) =>
+      ipcRenderer.invoke(
+        "reportes:sueldos-previsualizar",
+        filtros
+      ),
+
+    sueldosRegistrar: (datos) =>
+      ipcRenderer.invoke(
+        "reportes:sueldos-registrar",
+        datos
+      ),
+
+    sueldosHistorial: (filtros = {}) =>
+      ipcRenderer.invoke(
+        "reportes:sueldos-historial",
+        filtros
+      ),
 
     imprimir: () =>
       ipcRenderer.invoke(

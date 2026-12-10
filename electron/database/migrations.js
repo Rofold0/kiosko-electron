@@ -3074,6 +3074,103 @@ categoria_id       INTEGER,
 
     }
 },
+
+{
+    version: 25,
+
+    name: "historial-liquidaciones-sueldos",
+
+    up(db) {
+
+        db.exec(`
+            CREATE TABLE IF NOT EXISTS liquidaciones_sueldo (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                usuario_id INTEGER
+                    REFERENCES usuarios(id)
+                    ON DELETE SET NULL,
+
+                usuario_nombre TEXT NOT NULL,
+
+                desde TEXT NOT NULL,
+                hasta TEXT NOT NULL,
+
+                dias_actividad INTEGER NOT NULL DEFAULT 0,
+
+                facturacion_total REAL NOT NULL DEFAULT 0,
+
+                total_liquidacion REAL NOT NULL DEFAULT 0,
+
+                fecha_registro TEXT NOT NULL DEFAULT (
+                    strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                ),
+
+                observaciones TEXT
+            );
+
+            CREATE INDEX IF NOT EXISTS
+                idx_liquidaciones_usuario_fecha
+
+            ON liquidaciones_sueldo (
+                usuario_id,
+                fecha_registro DESC
+            );
+
+            CREATE INDEX IF NOT EXISTS
+                idx_liquidaciones_periodo
+
+            ON liquidaciones_sueldo (
+                desde,
+                hasta
+            );
+
+
+            CREATE TABLE IF NOT EXISTS liquidaciones_sueldo_detalles (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                liquidacion_id INTEGER NOT NULL
+                    REFERENCES liquidaciones_sueldo(id)
+                    ON DELETE CASCADE,
+
+                concepto TEXT NOT NULL,
+
+                porcentaje REAL NOT NULL,
+
+                facturacion_base REAL NOT NULL DEFAULT 0,
+
+                importe REAL NOT NULL DEFAULT 0
+            );
+
+            CREATE INDEX IF NOT EXISTS
+                idx_liquidaciones_detalles_liquidacion
+
+            ON liquidaciones_sueldo_detalles (
+                liquidacion_id
+            );
+
+
+            CREATE TABLE IF NOT EXISTS liquidaciones_sueldo_detalle_categorias (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                detalle_id INTEGER NOT NULL
+                    REFERENCES liquidaciones_sueldo_detalles(id)
+                    ON DELETE CASCADE,
+
+                categoria_id INTEGER,
+
+                categoria_nombre TEXT NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS
+                idx_liquidaciones_categorias_detalle
+
+            ON liquidaciones_sueldo_detalle_categorias (
+                detalle_id
+            );
+        `);
+
+    }
+},
 ];
 export const LATEST_SCHEMA_VERSION =
     migrations.reduce(
